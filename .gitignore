@@ -1,4 +1,6 @@
 /.phpunit.cache
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore
 /node_modules
 /public/build
 /public/hot
@@ -12,6 +14,7 @@
 !/storage/framework/cache/.gitignore
 /storage/framework/sessions/*
 !/storage/framework/sessions/.gitignore
+/storage/framework/testing/*
 /storage/framework/views/*
 !/storage/framework/views/.gitignore
 /storage/logs/*
