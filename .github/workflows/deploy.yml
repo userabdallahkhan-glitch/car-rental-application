@@ -41,29 +41,36 @@ jobs:
           npm ci
           npm run build
 
-      - name: Deploy files via FTPS
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: 91.204.209.14
-          username: ${{ secrets.SECRET_NAME }}
-          password: ${{ secrets.SECRET_PASSWORD }}
-          port: 21
-          protocol: ftps
-          security: loose
-          server-dir: ./
-          exclude: |
-            **/.git*
-            **/.git*/**
-            .github/**
-            node_modules/**
-            tests/**
-            .env
-            .htaccess
-            .user.ini
-            php.ini
-            .well-known/**
-            cgi-bin/**
-            storage/logs/**
-            storage/framework/cache/**
-            storage/framework/sessions/**
-            storage/framework/views/**
+      - name: Install lftp
+        run: sudo apt-get update && sudo apt-get install -y lftp
+
+      - name: Deploy files via FTPS (lftp)
+        env:
+          FTP_USER: ${{ secrets.SECRET_NAME }}
+          FTP_PASS: ${{ secrets.SECRET_PASSWORD }}
+        run: |
+          lftp -u "$FTP_USER,$FTP_PASS" -p 21 91.204.209.14 <<'EOF'
+          set cmd:fail-exit yes
+          set ssl:verify-certificate no
+          set ftp:ssl-allow yes
+          set ftp:ssl-protect-data yes
+          set net:max-retries 3
+          set net:timeout 30
+          mirror -R --only-newer --parallel=8 --verbose \
+            --exclude-glob ".git*" \
+            --exclude-glob ".github/**" \
+            --exclude-glob "node_modules/**" \
+            --exclude-glob "tests/**" \
+            --exclude-glob ".env" \
+            --exclude-glob ".htaccess" \
+            --exclude-glob ".user.ini" \
+            --exclude-glob "php.ini" \
+            --exclude-glob ".well-known/**" \
+            --exclude-glob "cgi-bin/**" \
+            --exclude-glob "storage/logs/**" \
+            --exclude-glob "storage/framework/cache/**" \
+            --exclude-glob "storage/framework/sessions/**" \
+            --exclude-glob "storage/framework/views/**" \
+            ./ ./
+          quit
+          EOF
