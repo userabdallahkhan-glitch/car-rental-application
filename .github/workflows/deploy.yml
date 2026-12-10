@@ -41,10 +41,15 @@ jobs:
           npm ci
           npm run build
 
+      - name: Sanitize FTP server host
+        run: |
+          CLEAN_SERVER=$(echo "${{ secrets.SECRET_SERVER }}" | sed -E 's#^ftps?://##; s#:[0-9]+$##; s/[[:space:]]//g')
+          echo "FTP_HOST=$CLEAN_SERVER" >> $GITHUB_ENV
+
       - name: Deploy files via FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.SECRET_SERVER }}
+          server: ${{ env.FTP_HOST }}
           username: ${{ secrets.SECRET_USERNAME }}
           password: ${{ secrets.SECRET_PASSWORD }}
           port: 21
